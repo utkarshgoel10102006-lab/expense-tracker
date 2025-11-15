@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Expense Tracker — Pro Version</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:Poppins;background:#0f172a;color:#fff;padding:20px;transition:0.5s;}
+    .light{background:#f3f4f6;color:#000;}
+    .container{max-width:900px;margin:auto;background:#1e293b;padding:20px;border-radius:16px;box-shadow:0 0 20px rgba(0,0,0,0.5);transition:0.5s;}
+    .light .container{background:#fff;}
+    h1{text-align:center;}
+    input,select,button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;}
+    button{background:#38bdf8;color:#000;font-weight:600;cursor:pointer;}
+    #list div{background:#334155;padding:10px;margin-top:10px;border-radius:10px;display:flex;justify-content:space-between;}
+    .light #list div{background:#e5e7eb;color:#000;}
+    .warning{color:#f87171;font-weight:600;margin-top:10px;}
+    .success{color:#4ade80;font-weight:600;margin-top:10px;}
+    #chartWrapper{margin-top:20px;background:#0f172a;padding:20px;border-radius:10px;}
+    canvas{width:100% !important;max-height:300px;}
+  </style>
+</head>
+<body>
+  <button onclick="toggleTheme()">🌗 Toggle Light/Dark Mode</button>
+
+  <div class="container">
+    <h1>💸 Smart Expense Tracker — Pro</h1>
+
+    <h3>Set Monthly Budget</h3>
+    <input type="number" id="budget" placeholder="Enter Monthly Budget" />
+    <button onclick="setBudget()">Save Budget</button>
+    <div id="budgetInfo"></div>
+
+    <h3>Add Expense</h3>
+    <input type="text" id="title" placeholder="Expense Title" />
+    <input type="number" id="amount" placeholder="Amount (₹)" />
+    <select id="category">
+      <option>Food</option><option>Travel</option><option>Shopping</option>
+      <option>Entertainment</option><option>Other</option>
+    </select>
+    <button onclick="addExpense()">Add</button>
+
+    <h3>Expenses</h3>
+    <div id="list"></div>
+
+    <h3>Total Spent: ₹<span id="total">0</span></h3>
+    <h3>Balance Left: ₹<span id="balance">0</span></h3>
+    <div id="advice"></div>
+
+    <h3>📊 Spending Breakdown</h3>
+    <div id="chartWrapper"><canvas id="pieChart"></canvas></div>
+
+    <h3>📅 Monthly Summary</h3>
+    <button onclick="downloadPDF()">Download PDF</button>
+
+    <h3>🤖 AI Budget Suggestions</h3>
+    <div id="ai"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    let budget = 0;
+    let expenses = [];
+    let theme = "dark";
+
+    function toggleTheme(){
+      if(theme === "dark"){
+        document.body.classList.add("light");
+        theme = "light";
+      } else {
+        document.body.classList.remove("light");
+        theme = "dark";
+      }
+    }
+
+    function setBudget(){
+      budget = parseInt(document.getElementById("budget").value);
+      document.getElementById("budgetInfo").innerHTML = `<p class='success'>Budget Saved: ₹${budget}</p>`;
+      updateUI();
+    }
+
+    function addExpense(){
+      const t=document.getElementById("title").value;
+      const a=parseInt(document.getElementById("amount").value);
+      const c=document.getElementById("category").value;
+      if(t && a>0){expenses.push({title:t,amount:a,cat:c});updateUI();}
+    }
+
+    function updateUI(){
+      let list=document.getElementById("list");list.innerHTML="";
+      let total=0;let categories={};
+
+      expenses.forEach((e,i)=>{
+        total+=e.amount;
+        if(!categories[e.cat]) categories[e.cat]=0;
+        categories[e.cat]+=e.amount;
+
+        list.innerHTML+=`<div><span>${e.title} (${e.cat})</span><span>₹${e.amount}</span><button onclick='del(${i})'>❌</button></div>`;
+      });
+
+      document.getElementById("total").innerText=total;
+      let balance=budget-total;
+      document.getElementById("balance").innerText=balance;
+
+      let advice=document.getElementById("advice");
+      if(balance<0) advice.innerHTML=`<p class='warning'>⚠ Over budget by ₹${Math.abs(balance)}</p>`;
+      else if(balance<budget*0.2) advice.innerHTML=`<p class='warning'>⚠ Only 20% left</p>`;
+      else advice.innerHTML=`<p class='success'>✔ Budget healthy</p>`;
+
+      updateChart(categories);
+      aiSuggest(total,balance);
+    }
+
+    function del(i){expenses.splice(i,1);updateUI();}
+
+    let chart;
+    function updateChart(cats){
+      const ctx=document.getElementById("pieChart");
+      if(chart) chart.destroy();
+      chart=new Chart(ctx,{type:'pie',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats)}]}});
+    }
+
+    function aiSuggest(total,balance){
+      let out="";
+      if(balance<0) out="🚨 You're overspending. Cut 20% in shopping & food.";
+      else if(total>budget*0.8) out="⚠ Reduce outings & online shopping.";
+      else out="🌟 Smart spending! Keep saving 10% every week.";
+      document.getElementById("ai").innerText=out;
+    }
+
+    function downloadPDF(){alert("PDF Download Coming Soon!");}
+  </script>
+</body>
+</html>

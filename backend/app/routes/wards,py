@@ -1,0 +1,12 @@
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/wards", tags=["Wards"])
+
+wards = [
+    {"id": 1, "name": "Karol Bagh", "elevation": 210, "drain_density": 0.6},
+    {"id": 2, "name": "Lajpat Nagar", "elevation": 205, "drain_density": 0.4},
+]
+
+@router.get("/")
+def get_wards():
+    return wards

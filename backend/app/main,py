@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+from app.routes import weather, prediction, complaints, wards
+
+app = FastAPI(
+    title="Delhi Water Logging AI System",
+    version="1.0"
+)
+
+app.include_router(weather.router)
+app.include_router(prediction.router)
+app.include_router(complaints.router)
+app.include_router(wards.router)
+
+@app.get("/")
+def root():
+    return {"status": "Backend running successfully"}
